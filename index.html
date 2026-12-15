@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Henry vs Yishaq</title>
+<meta name="claude:search" content="A two-player rivalry scoreboard on a stadium-turf background where Henry and Yishaq log wins at anything, from burp-offs to video games. It has a trivia round with a question bank, a daily insult-of-the-day contest, a roast-writing helper, trash-talk banners for whoever is losing, and a history of every win. Like a family scoreboard or a friendly bragging-rights tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style id="css">
+:root{color-scheme:light dark;--turf:light-dark(#2f8f46,#123d22);--turf2:light-dark(#2a8340,#0f361e);--chalk:#fff;--h:#ff6a1f;--y:#2a6bff;--ink:#111;--card:light-dark(#fff,#18201b);--cardink:light-dark(#151515,#f1f1f1);--mut:light-dark(#5b5b5b,#a9b3ac);--gold:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:repeating-linear-gradient(90deg,var(--turf) 0 80px,var(--turf2) 80px 160px);color:var(--chalk);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+h1{font:400 clamp(28px,6vw,48px)/1.05 Bungee,Impact,sans-serif;margin:6px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+h1 .vs{color:var(--gold)}
+.sub{text-align:center;margin:0 0 18px;opacity:.9}
+.board{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:stretch}
+.side{border-radius:18px;padding:18px 14px 16px;text-align:center;position:relative;border:4px solid rgba(255,255,255,.9);box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.side.h{background:var(--h)}.side.y{background:var(--y)}
+.side .nm{font:400 clamp(22px,4.5vw,36px)/1 Bungee,Impact,sans-serif}
+.side .sc{font:400 clamp(64px,16vw,140px)/1 Bungee,Impact,sans-serif;margin:6px 0}
+.side .meta{font-size:14px;opacity:.95}
+.crown{position:absolute;top:-26px;left:50%;transform:translateX(-50%) rotate(-8deg);width:56px;height:40px;display:none}
+.lead .crown{display:block}
+.mid{display:flex;align-items:center;justify-content:center;font:400 26px Bungee,sans-serif;color:var(--gold)}
+.banner{margin:20px auto 0;max-width:820px;background:#111;color:var(--gold);border-radius:12px;padding:12px 16px;text-align:center;font-weight:800;font-size:18px;border:3px dashed var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:22px}
+.card{background:var(--card);color:var(--cardink);border-radius:16px;padding:18px;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.card h2{font:400 22px/1.1 Bungee,Impact,sans-serif;margin:0 0 4px}
+.card p.hint{margin:0 0 12px;color:var(--mut);font-size:14px}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:10px;border:2px solid light-dark(#cfcfcf,#3a463e);background:light-dark(#fafafa,#0f1612);color:inherit}
+textarea{resize:vertical;min-height:70px}
+button{font:inherit;font-weight:800;min-height:44px;padding:8px 14px;border-radius:10px;border:0;cursor:pointer;background:#111;color:#fff}
+:root[data-theme=dark] button,:root:not([data-theme=light]) button{}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.bh{background:var(--h);color:#fff}.by{background:var(--y);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 140px}
+.pick{display:flex;gap:8px}.pick button{flex:1;opacity:.45}.pick button.on{opacity:1;outline:3px solid var(--gold)}
+.pts{display:flex;gap:6px}.pts button{flex:1;background:light-dark(#eee,#26302a);color:inherit}.pts button.on{background:var(--gold);color:#111}
+.roast{border-left:6px solid;padding:8px 12px;margin:10px 0;border-radius:8px;background:light-dark(#f6f6f6,#0f1612)}
+.roast.h{border-color:var(--h)}.roast.y{border-color:var(--y)}
+.roast .who{font-weight:800;font-size:14px}
+.roast.win{background:light-dark(#fff6cc,#3a3210)}
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.log li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid light-dark(#eee,#2a352e)}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;margin-top:6px}
+.log .tx{flex:1}.log .tx small{color:var(--mut);display:block}
+.log .x{min-height:36px;padding:4px 10px;background:transparent;color:var(--mut);font-size:18px}
+.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars .track{display:flex;height:20px;border-radius:6px;overflow:hidden;background:light-dark(#eee,#26302a)}
+.bars .track span{display:block;height:100%}
+.trivia{grid-column:1/-1}
+.tq{background:#111;color:#fff;border-radius:12px;padding:16px;margin:12px 0}
+.tmeta{color:var(--gold);font-weight:800;font-size:14px}
+.tqq{font-size:clamp(19px,3vw,24px);font-weight:800;line-height:1.3;margin:6px 0}
+.tans{font-size:18px;color:var(--gold);font-weight:800;min-height:1.4em}
+.out{margin-top:10px;font-weight:600;min-height:1.5em}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+.foot{text-align:center;margin-top:26px;font-size:13px;opacity:.85}
+.foot button{background:rgba(0,0,0,.35);min-height:36px;font-size:13px}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.dlg.open{display:flex}.dlg .card{max-width:380px;width:100%}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:var(--gold);padding:10px 16px;border-radius:10px;font-weight:800;display:none;z-index:10;max-width:90vw;text-align:center}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .4s}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+@media(max-width:560px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mid{display:none}}
+</style></head><body>
+<main id="root"></main>
+<div class="toast" id="toast"></div>
+<template id="shell">
+<h1>Henry <span class="vs">vs</span> Yishaq</h1>
+<p class="sub">Bragging rights. No mercy. Losers clean the kitchen (probably).</p>
+<section class="board" id="board">
+  <div class="side h" id="sideH"><svg class="crown" viewBox="0 0 56 40"><path d="M4 36 L8 8 L20 22 L28 4 L36 22 L48 8 L52 36 Z" fill="#ffd23f" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg><div class="nm">Henry</div><div class="sc" id="scH">0</div><div class="meta" id="metaH"></div></div>
+  <div class="mid">VS</div>
+  <div class="side y" id="sideY"><svg class="crown" viewBox="0 0 56 40"><path d="M4 36 L8 8 L20 22 L28 4 L36 22 L48 8 L52 36 Z" fill="#ffd23f" stroke="#111" stroke-width="3" stroke-linejoin="round"/></svg><div class="nm">Yishaq</div><div class="sc" id="scY">0</div><div class="meta" id="metaY"></div></div>
+</section>
+<div class="banner" id="banner"></div>
+<section class="grid">
+  <div class="card">
+    <h2>Log a win</h2>
+    <p class="hint">Somebody got destroyed. Make it official.</p>
+    <label>Who won?</label>
+    <div class="pick" id="pickWho"><button type="button" class="bh" data-w="h">Henry</button><button type="button" class="by" data-w="y">Yishaq</button></div>
+    <label for="cat">At what?</label>
+    <select id="cat"></select>
+    <input id="catOther" placeholder="Name the contest" style="display:none;margin-top:8px">
+    <label>Points</label>
+    <div class="pts" id="pts"><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button><button type="button" data-p="3">3</button><button type="button" data-p="5">5</button></div>
+    <label for="brag">Victory speech (optional)</label>
+    <input id="brag" maxlength="140" placeholder="Say something you'll regret">
+    <button id="logBtn" style="width:100%;margin-top:14px">Make it official</button>
+  </div>
+  <div class="card">
+    <h2>Insult of the day</h2>
+    <p class="hint" id="roastDay"></p>
+    <label for="rH">Henry's best shot</label>
+    <textarea id="rH" maxlength="240" placeholder="Henry, roast him"></textarea>
+    <label for="rY">Yishaq's best shot</label>
+    <textarea id="rY" maxlength="240" placeholder="Yishaq, your move"></textarea>
+    <div class="row" style="margin-top:10px"><button id="saveRoasts">Save roasts</button></div>
+    <label>Judge's ruling (3 points)</label>
+    <div class="row"><button class="bh" id="crownH">Henry wins</button><button class="by" id="crownY">Yishaq wins</button></div>
+    <div class="out" id="todayWin"></div>
+  </div>
+  <div class="card trivia">
+    <h2>Trivia showdown</h2>
+    <p class="hint" id="tRec"></p>
+    <div class="row"><select id="tCat" aria-label="Category"></select><button id="tSkip" style="flex:0 1 auto">Skip</button></div>
+    <div class="tq"><div class="tmeta" id="tMeta"></div><div class="tqq" id="tQ"></div><div class="tans" id="tA"></div></div>
+    <button id="tShow" style="width:100%">Show answer</button>
+    <label>Who got it first?</label>
+    <div class="row"><button class="bh" id="tH">Henry</button><button class="by" id="tY">Yishaq</button><button id="tN" style="background:#777">Nobody</button></div>
+    <button id="tGen" style="width:100%;margin-top:8px;display:none;background:transparent;color:inherit;border:2px solid currentColor">Claude, make a new question</button>
+  </div>
+  <div class="card" id="roastBot">
+    <h2>Roast-o-matic</h2>
+    <p class="hint">Out of material? Get a ghostwriter. Clean but brutal.</p>
+    <label>Who's roasting?</label>
+    <div class="pick" id="pickRoaster"><button type="button" class="bh on" data-w="h">Henry</button><button type="button" class="by" data-w="y">Yishaq</button></div>
+    <label for="topic">Aim it at (optional)</label>
+    <input id="topic" maxlength="80" placeholder="his cooking, his dance moves, his losing streak">
+    <div class="row" style="margin-top:12px"><button id="genBtn">Write me a roast</button><button id="useBtn" style="display:none">Use it today</button></div>
+    <div class="out" id="genOut"></div>
+  </div>
+  <div class="card">
+    <h2>Where it hurts</h2>
+    <p class="hint">Points by contest. Orange is Henry, blue is Yishaq.</p>
+    <div class="bars" id="bars"></div>
+  </div>
+  <div class="card">
+    <h2>Hall of shame</h2>
+    <p class="hint">Every crowned insult, forever.</p>
+    <div id="hall"></div>
+  </div>
+  <div class="card">
+    <h2>The receipts</h2>
+    <p class="hint">Every win, logged. Tap × to erase a fake one.</p>
+    <ul class="log" id="log"></ul>
+  </div>
+</section>
+<div class="foot"><span id="saveNote"></span> <button id="resetBtn">Start a new season</button></div>
+<div class="dlg" id="dlg"><div class="card"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="row"><button id="dlgNo" style="background:#777">Never mind</button><button id="dlgYes">Do it</button></div></div></div>
+</template>
+<script id="state" type="application/json">{"log":[],"roasts":{},"season":1}</script>
+<script id="app">
+{
+const HEAD='<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Henry vs Yishaq</title>\n<meta name="claude:search" content="A two-player rivalry scoreboard on a stadium-turf background where Henry and Yishaq log wins at anything, from burp-offs to video games. It has a trivia round with a question bank, a daily insult-of-the-day contest, a roast-writing helper, trash-talk banners for whoever is losing, and a history of every win. Like a family scoreboard or a friendly bragging-rights tracker.">\n<link rel="preconnect" href="https://fonts.googleapis.com">\n<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">\n';
+const CSS=document.getElementById('css').textContent;
+const SHELL=document.getElementById('shell').innerHTML;
+const APP=document.getElementById('app').textContent;
+let S;try{S=JSON.parse(document.getElementById('state').textContent)}catch(e){S={log:[],roasts:{},season:1}}
+S.log=S.log||[];S.roasts=S.roasts||{};S.season=S.season||1;
+const LS='hvy-state';let art=null,live=false;
+try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.saved>(S.saved||0))S=l}catch(e){}
+const use=n=>(window.claude&&claude.use)?claude.use(n):Promise.resolve(null);
+const NAME={h:'Henry',y:'Yishaq'};
+const CATS=['Insult of the day','Burp-off','Video games','Arm wrestling','Rock paper scissors','Race','Trivia','Eating contest','Staring contest','Basketball','Who stinks less','Other'];
+const TRASH=[
+ '{L} is down {D}. Someone check on him. Actually, don\'t.',
+ '{W} is up {D}. {L} has been reported missing.',
+ 'Breaking: {L} still thinks a comeback is possible. Sources say no.',
+ '{L} is losing so hard the scoreboard filed a complaint.',
+ '{W} leads by {D}. {L} please return your participation trophy.',
+ '{L}, this is a {D}-point beatdown. Blink twice if you need help.',
+ 'Scientists have confirmed {L} is not good at things.',
+ '{W} is so far ahead he can see next week. {L} can see {W}\'s shoes.'
+];
+const TIE=['Dead even. Somebody embarrass somebody already.','Tied. Both of you are equally mid.','All square. The kitchen is still dirty.'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmtDay=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const fmtT=t=>new Date(t).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let who=null,pts=1,roaster='h',lastRoast='';
+
+$('root').innerHTML=SHELL;
+
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.k);toast.k=setTimeout(()=>t.style.display='none',2600)}
+function ask(title,body){return new Promise(r=>{$('dlgT').textContent=title;$('dlgP').textContent=body;$('dlg').classList.add('open');const done=v=>{$('dlg').classList.remove('open');r(v)};$('dlgYes').onclick=()=>done(true);$('dlgNo').onclick=()=>done(false)})}
+
+function docHTML(){
+ const json=JSON.stringify(S).replace(/</g,'\\u003c');
+ return '<!DOCTYPE html>\n<html lang="en"><head>\n'+HEAD+'<style id="css">'+CSS+'</style></head><body>\n<main id="root"></main>\n<div class="toast" id="toast"></div>\n<template id="shell">'+SHELL+'</template>\n<script id="state" type="application/json">'+json+'<\/script>\n<script id="app">'+APP+'<\/script>\n</body></html>\n';
+}
+let pend=null;
+function save(){
+ S.saved=Date.now();
+ try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
+ render();
+ if(!art)return;
+ clearTimeout(pend);pend=setTimeout(async()=>{
+  try{await art.publish(docHTML())}catch(e){
+   if(e&&e.code==='conflict')return;
+   toast(e&&(e.code==='not_granted'||e.code==='not_writer')?'View only: you can\'t change the score here.':'Couldn\'t save. Try again.');
+  }
+ },500);
+}
+
+function totals(){const t={h:0,y:0,wh:0,wy:0};for(const e of S.log){t[e.who]+=e.pts;t['w'+e.who]++}return t}
+function streak(){let w=null,n=0;for(let i=S.log.length-1;i>=0;i--){const e=S.log[i];if(w===null)w=e.who;if(e.who!==w)break;n++}return{w,n}}
+
+let prev=null;
+function render(){
+ const t=totals();
+ for(const k of['h','y']){const el=$('sc'+k.toUpperCase());if(prev&&prev[k]!==t[k]){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}el.textContent=t[k]}
+ prev=t;
+ const st=streak();
+ $('metaH').textContent=t.wh+' win'+(t.wh===1?'':'s')+(st.w==='h'&&st.n>1?' · '+st.n+' in a row':'');
+ $('metaY').textContent=t.wy+' win'+(t.wy===1?'':'s')+(st.w==='y'&&st.n>1?' · '+st.n+' in a row':'');
+ $('sideH').classList.toggle('lead',t.h>t.y);$('sideY').classList.toggle('lead',t.y>t.h);
+ let line;
+ if(!S.log.length)line='Season '+S.season+' starts now. Somebody win something.';
+ else if(t.h===t.y)line=TIE[S.log.length%TIE.length];
+ else{const W=t.h>t.y?'h':'y',L=W==='h'?'y':'h';line=TRASH[(S.log.length+t.h+t.y)%TRASH.length].replace(/\{W\}/g,NAME[W]).replace(/\{L\}/g,NAME[L]).replace(/\{D\}/g,Math.abs(t.h-t.y))}
+ $('banner').textContent=line;
+
+ const k=today(),r=S.roasts[k]||{};
+ $('roastDay').textContent=fmtDay(k)+'. Write it, then let the judge pick. Winner gets 3 points.';
+ if(document.activeElement!==$('rH'))$('rH').value=r.h||'';
+ if(document.activeElement!==$('rY'))$('rY').value=r.y||'';
+ $('todayWin').textContent=r.win?'👑 Today\'s champion: '+NAME[r.win]+'. Ruling is final.':'';
+ $('crownH').disabled=$('crownY').disabled=!!r.win;
+ $('crownH').style.opacity=$('crownY').style.opacity=r.win?.4:1;
+
+ const days=Object.keys(S.roasts).filter(d=>S.roasts[d].win).sort().reverse();
+ $('hall').innerHTML=days.length?days.map(d=>{const x=S.roasts[d],w=x.win;return '<div class="roast win '+w+'"><div class="who">'+esc(fmtDay(d))+' · '+esc(NAME[w])+' 👑</div>'+esc(x[w]||'(won by silence)')+'</div>'}).join(''):'<p class="note">No crowned insults yet. Disappointing, honestly.</p>';
+
+ $('log').innerHTML=S.log.length?S.log.slice().reverse().map(e=>'<li><span class="dot" style="background:var(--'+e.who+')"></span><div class="tx"><b>'+esc(NAME[e.who])+'</b> +'+e.pts+' · '+esc(e.cat)+(e.brag?'<br>“'+esc(e.brag)+'”':'')+'<small>'+esc(fmtT(e.t))+'</small></div><button class="x" data-id="'+esc(e.id)+'" aria-label="Erase this win">×</button></li>').join(''):'<li><div class="tx"><small>Nothing yet. Suspiciously peaceful.</small></div></li>';
+
+ const by={};for(const e of S.log){const c=by[e.cat]=by[e.cat]||{h:0,y:0};c[e.who]+=e.pts}
+ const cs=Object.entries(by).sort((a,b)=>(b[1].h+b[1].y)-(a[1].h+a[1].y));
+ const mx=Math.max(1,...cs.map(([,v])=>v.h+v.y));
+ $('bars').innerHTML=cs.length?cs.map(([c,v])=>'<div class="b"><span>'+esc(c)+'</span><div class="track" style="width:'+((v.h+v.y)/mx*100)+'%" title="Henry '+v.h+', Yishaq '+v.y+'"><span style="width:'+(v.h/(v.h+v.y)*100)+'%;background:var(--h)"></span><span style="width:'+(v.y/(v.h+v.y)*100)+'%;background:var(--y)"></span></div></div>').join(''):'<p class="note">Log a few wins and the damage shows up here.</p>';
+ $('saveNote').textContent=art?'Saved for everyone who opens this page.':(live?'':'Saving on this device only.');
+}
+
+$('cat').innerHTML=CATS.map(c=>'<option>'+esc(c)+'</option>').join('');
+$('cat').onchange=()=>{$('catOther').style.display=$('cat').value==='Other'?'block':'none'};
+$('pickWho').onclick=e=>{const b=e.target.closest('button');if(!b)return;who=b.dataset.w;for(const x of $('pickWho').children)x.classList.toggle('on',x===b)};
+$('pts').onclick=e=>{const b=e.target.closest('button');if(!b)return;pts=+b.dataset.p;for(const x of $('pts').children)x.classList.toggle('on',x===b)};
+$('pts').children[0].classList.add('on');
+$('logBtn').onclick=()=>{
+ if(!who){toast('Pick who won first.');return}
+ let cat=$('cat').value;if(cat==='Other')cat=$('catOther').value.trim()||'Something';
+ S.log.push({id:uid(),t:Date.now(),who,cat,pts,brag:$('brag').value.trim()});
+ $('brag').value='';toast(NAME[who]+' +'+pts+'. '+NAME[who==='h'?'y':'h']+' is crying.');save();
+};
+$('log').onclick=async e=>{const b=e.target.closest('.x');if(!b)return;const it=S.log.find(x=>x.id===b.dataset.id);if(!it)return;
+ if(await ask('Erase this win?',NAME[it.who]+' loses '+it.pts+' point'+(it.pts>1?'s':'')+' for '+it.cat+'. Cheater detected?')){S.log=S.log.filter(x=>x!==it);
+  for(const d in S.roasts)if(S.roasts[d].logId===it.id)delete S.roasts[d].win;save()}};
+function saveRoasts(){const k=today();const r=S.roasts[k]=S.roasts[k]||{};r.h=$('rH').value.trim();r.y=$('rY').value.trim();}
+$('saveRoasts').onclick=()=>{saveRoasts();toast('Roasts locked in.');save()};
+function crown(w){saveRoasts();const k=today(),r=S.roasts[k];if(r.win)return;const id=uid();r.win=w;r.logId=id;S.log.push({id,t:Date.now(),who:w,cat:'Insult of the day',pts:3,brag:r[w]||''});toast(NAME[w]+' wins the roast. Somebody get ice.');save()}
+$('crownH').onclick=()=>crown('h');$('crownY').onclick=()=>crown('y');
+$('resetBtn').onclick=async()=>{if(await ask('New season?','Wipes the score, receipts and hall of shame back to 0–0. No undo.')){S={log:[],roasts:{},season:(S.season||1)+1};prev=null;save()}};
+$('pickRoaster').onclick=e=>{const b=e.target.closest('button');if(!b)return;roaster=b.dataset.w;for(const x of $('pickRoaster').children)x.classList.toggle('on',x===b)};
+
+render();
+
+// ---- Trivia ----
+S.asked=S.asked||[];S.extraQ=S.extraQ||[];
+const TQ=[
+['Sports','How many players does a soccer team have on the field at once?','11'],
+['Sports','In tennis, what does the score "love" mean?','Zero'],
+['Sports','How many points is a touchdown worth, before the extra point?','6'],
+['Sports','Which country has won the most men\'s World Cups?','Brazil (5)',1],
+['Sports','How many holes are on a standard golf course?','18'],
+['Sports','In basketball, how many points is a shot from behind the arc?','3'],
+['Sports','What color card gets a soccer player sent off?','Red'],
+['Sports','About how many miles long is a marathon?','26.2',1],
+['Sports','Which sport uses a shuttlecock?','Badminton'],
+['Sports','How many bases are there in baseball, counting home plate?','4'],
+['Animals','What is the fastest land animal?','Cheetah'],
+['Animals','How many hearts does an octopus have?','3',1],
+['Animals','What is a baby kangaroo called?','A joey'],
+['Animals','What is the biggest animal that has ever lived?','Blue whale'],
+['Animals','Which bird can fly backwards?','Hummingbird'],
+['Animals','What is a group of crows called?','A murder',1],
+['Animals','How many legs does a spider have?','8'],
+['Animals','What is the tallest animal in the world?','Giraffe'],
+['Animals','What color is a polar bear\'s skin?','Black',1],
+['Animals','What is the only mammal that can truly fly?','Bat'],
+['Science','Which planet is called the Red Planet?','Mars'],
+['Science','What is the closest star to Earth?','The Sun'],
+['Science','What gas do plants take in from the air?','Carbon dioxide'],
+['Science','How many bones are in an adult human body?','206',1],
+['Science','What is the hardest natural material?','Diamond'],
+['Science','At what temperature does water boil, in Fahrenheit?','212°F'],
+['Science','Which planet has the most famous rings?','Saturn'],
+['Science','What is the largest planet in our solar system?','Jupiter'],
+['Science','Where in your body is the smallest bone?','In your ear',1],
+['Science','How many teeth does an adult usually have, wisdom teeth included?','32',1],
+['Geography','What is the capital of Arkansas?','Little Rock'],
+['Geography','Which US state is called the Natural State?','Arkansas'],
+['Geography','Which continent is the Sahara Desert on?','Africa'],
+['Geography','What is the biggest ocean?','Pacific'],
+['Geography','How many states are in the USA?','50'],
+['Geography','Which country is shaped like a boot?','Italy'],
+['Geography','What is the capital of Mexico?','Mexico City'],
+['Geography','Which country has the most people?','India',1],
+['Geography','What is the tallest mountain in the world?','Mount Everest'],
+['Geography','What is the biggest US state?','Alaska'],
+['Geography','What is the capital of Japan?','Tokyo'],
+['Geography','What is the longest river in the United States?','The Missouri River',1],
+['Movies & games','In Minecraft, which green mob explodes?','Creeper'],
+['Movies & games','What is the cowboy toy\'s name in Toy Story?','Woody'],
+['Movies & games','What color is Sonic the Hedgehog?','Blue'],
+['Movies & games','What is Mario\'s brother\'s name?','Luigi'],
+['Movies & games','What kind of animal is Simba?','A lion'],
+['Movies & games','What is the name of Harry Potter\'s owl?','Hedwig',1],
+['Movies & games','In Fortnite, what do you jump out of at the start of a match?','The Battle Bus'],
+['Movies & games','What is Spider-Man\'s real name?','Peter Parker'],
+['Movies & games','Where does Shrek live?','A swamp'],
+['Food','Which fruit wears its seeds on the outside?','Strawberry'],
+['Food','Which country is pizza from?','Italy'],
+['Food','What is the main ingredient in guacamole?','Avocado'],
+['Food','Pickles are made from which vegetable?','Cucumbers'],
+['Food','Which nut is used to make marzipan?','Almond',1],
+['Food','Which red sauce was sold as medicine pills in the 1830s?','Ketchup',1],
+['Gross','Which animal makes cube-shaped poop?','Wombat',1],
+['Gross','About how many times a day does the average person fart?','About 10 to 20 (close counts)'],
+['Gross','What is the fancy science word for a burp?','Eructation',1],
+['Gross','What are boogers mostly made of?','Mucus (dried snot)'],
+['Gross','About how long can a cockroach live with no head?','About a week',1],
+['Gross','Which sea animal pushes its stomach out of its body to eat?','Starfish (sea star)',1],
+['Math','What is 12 × 12?','144'],
+['Math','How many sides does a hexagon have?','6'],
+['Math','How many minutes are in a day?','1,440',1],
+['Math','What is 15% of 200?','30'],
+['Math','What is the Roman numeral for 50?','L'],
+['Math','How many zeros are in one million?','6'],
+['Math','What is 7 × 8?','56']
+];
+const bank=()=>TQ.map((x,i)=>({id:'b'+i,c:x[0],q:x[1],a:x[2],h:!!x[3]})).concat(S.extraQ);
+const TCATS=['All',...new Set(TQ.map(x=>x[0]))];
+$('tCat').innerHTML=TCATS.map(c=>'<option>'+esc(c)+'</option>').join('');
+try{const c=localStorage.getItem('hvy-tcat');if(TCATS.includes(c))$('tCat').value=c}catch(e){}
+let cur=null;
+function drawQ(){
+ if(!cur)return;
+ $('tMeta').textContent=cur.c+' · '+(cur.h?'2 points (hard)':'1 point');
+ $('tQ').textContent=cur.q;$('tA').textContent='';$('tShow').disabled=false;
+}
+function nextQ(){
+ const c=$('tCat').value,pool=bank().filter(x=>c==='All'||x.c===c);
+ let fresh=pool.filter(x=>!S.asked.includes(x.id));
+ if(!fresh.length){S.asked=S.asked.filter(id=>!pool.some(p=>p.id===id));fresh=pool;toast('Used every question here. Reshuffling.')}
+ cur=fresh[Math.floor(Math.random()*fresh.length)];drawQ();
+}
+function triviaRec(){let h=0,y=0;for(const e of S.log)if(e.cat==='Trivia')e.who==='h'?h+=e.pts:y+=e.pts;
+ $('tRec').textContent='Trivia points: Henry '+h+', Yishaq '+y+'. Read it out loud; first right answer scores. '+Math.max(0,bank().length-S.asked.length)+' questions left.'}
+function award(w){
+ if(!cur)return;
+ if(cur.id[0]==='c'&&!S.extraQ.some(x=>x.id===cur.id))S.extraQ.push(cur);
+ if(!S.asked.includes(cur.id))S.asked.push(cur.id);
+ if(w){const p=cur.h?2:1;S.log.push({id:uid(),t:Date.now(),who:w,cat:'Trivia',pts:p,brag:'Knew it: '+cur.a});toast(NAME[w]+' +'+p+'. Big brain energy.')}
+ else toast('Nobody knew it. Embarrassing for everyone.');
+ save();triviaRec();nextQ();
+}
+$('tShow').onclick=()=>{if(cur){$('tA').textContent='Answer: '+cur.a;$('tShow').disabled=true}};
+$('tSkip').onclick=nextQ;
+$('tCat').onchange=()=>{try{localStorage.setItem('hvy-tcat',$('tCat').value)}catch(e){}nextQ()};
+$('tH').onclick=()=>award('h');$('tY').onclick=()=>award('y');$('tN').onclick=()=>award(null);
+triviaRec();nextQ();
+
+let sample=null;$('roastBot').style.display='none';
+$('tGen').onclick=async()=>{
+ if(!sample)return;const c=$('tCat').value;
+ $('tGen').disabled=true;$('tQ').textContent='Claude is thinking of something hard…';$('tA').textContent='';$('tMeta').textContent='';
+ try{
+  const r=await sample.json('Write one new trivia question for a kid (Henry) and an adult (Yishaq) competing. Category: '+(c==='All'?'anything fun':c)+'. Fun, fair, one clear correct answer you are certain is true. Do not repeat any of these: '+bank().slice(-40).map(x=>x.q).join(' | ')+'. Return JSON only: {"q":"question","a":"short answer","hard":true or false}',{modelTier:'quick',cache:false});
+  if(!r||!r.q||!r.a)throw 0;
+  cur={id:'c'+uid(),c:c==='All'?'Claude\'s pick':c,q:String(r.q).slice(0,240),a:String(r.a).slice(0,120),h:!!r.hard};drawQ();
+ }catch(e){$('tQ').textContent=e&&e.code==='rate_limited'?'Claude needs a minute. Try again soon.':'Claude blanked. Try again.';if(e&&e.code==='not_granted')$('tGen').style.display='none'}
+ $('tGen').disabled=false;
+};
+use('sample').then(s=>{if(!s)return;sample=s;$('roastBot').style.display='';$('tGen').style.display=''}).catch(()=>{});
+$('genBtn').onclick=async()=>{
+ if(!sample)return;const me=NAME[roaster],them=NAME[roaster==='h'?'y':'h'],topic=$('topic').value.trim();
+ const t=totals();
+ $('genBtn').disabled=true;$('genOut').textContent='Sharpening the knives…';$('useBtn').style.display='none';
+ try{
+  const r=await sample('Write ONE short, funny roast (max 2 sentences) that '+me+' can say to '+them+' in a friendly family rivalry. Henry is a kid, so keep it clean: no swearing, nothing sexual, nothing about race, religion, weight, money or family. Silly-gross is fine (smelly socks, burps, bad haircut, losing). Be rude and cocky, not mean-spirited. Current score: Henry '+t.h+', Yishaq '+t.y+'.'+(topic?' Aim it at: '+topic+'.':'')+' Reply with only the roast, no quotes.',{modelTier:'quick',cache:false,onText:x=>{$('genOut').textContent=x.text}});
+  lastRoast=r.text.trim();$('genOut').textContent=lastRoast;$('useBtn').style.display='';
+ }catch(e){$('genOut').textContent=e&&e.code==='rate_limited'?'Roast-o-matic needs a breather. Try in a minute.':'Roast-o-matic choked. Try again.';if(e&&e.code==='not_granted')$('roastBot').style.display='none'}
+ $('genBtn').disabled=false;
+};
+$('useBtn').onclick=()=>{const el=$(roaster==='h'?'rH':'rY');el.value=lastRoast;saveRoasts();save();toast('Loaded into today\'s insult. Ghostwriting is legal here.')};
+
+use('artifact').then(a=>{live=true;if(a){art=a}render()}).catch(()=>{live=true;render()});
+}
+</script>
+</body></html>
