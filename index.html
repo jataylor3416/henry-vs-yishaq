@@ -237,7 +237,7 @@ function render(){
  const cs=Object.entries(by).sort((a,b)=>(b[1].h+b[1].y)-(a[1].h+a[1].y));
  const mx=Math.max(1,...cs.map(([,v])=>v.h+v.y));
  $('bars').innerHTML=cs.length?cs.map(([c,v])=>'<div class="b"><span>'+esc(c)+'</span><div class="track" style="width:'+((v.h+v.y)/mx*100)+'%" title="Henry '+v.h+', Yishaq '+v.y+'"><span style="width:'+(v.h/(v.h+v.y)*100)+'%;background:var(--h)"></span><span style="width:'+(v.y/(v.h+v.y)*100)+'%;background:var(--y)"></span></div></div>').join(''):'<p class="note">Log a few wins and the damage shows up here.</p>';
- $('saveNote').textContent=art?'Saved for everyone who opens this page.':(live?'':'Saving on this device only.');
+ $('saveNote').textContent=art?'Saved for everyone who opens this page.':(live?'Scores save on this device only.':'');
 }
 
 $('cat').innerHTML=CATS.map(c=>'<option>'+esc(c)+'</option>').join('');
